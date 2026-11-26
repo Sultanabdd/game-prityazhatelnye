@@ -472,6 +472,43 @@
       transform: translateX(-50%) translateY(-6px);
     }
 
+    .creator-credit {
+      align-self: center;
+      pointer-events: auto;
+      margin-block-start: auto;
+      color: rgba(45, 82, 108, 0.78);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(54, 83, 103, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 5px 12px;
+      min-block-size: 28px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 800;
+      line-height: 1.2;
+      text-decoration: none;
+      transition: color 150ms ease-out, background-color 150ms ease-out, transform 150ms ease-out;
+    }
+
+    @media (hover: hover) {
+      .creator-credit:hover {
+        color: var(--sky-blue-dark);
+        background: rgba(255, 255, 255, 0.9);
+        transform: translateY(-1px);
+      }
+    }
+
+    .creator-credit:focus-visible {
+      outline: 3px solid #fff;
+      outline-offset: 3px;
+      box-shadow: 0 0 0 6px var(--sky-blue-dark);
+    }
+
     /* Interactive Question Modal */
     .modal-overlay {
       inline-size: 100%;
@@ -1291,6 +1328,12 @@
       .info-card ul {
         font-size: 0.9rem;
       }
+
+      .creator-credit {
+        padding-inline: 10px;
+        font-size: 11px;
+        min-block-size: 26px;
+      }
     }
 
     @media (max-width: 360px) {
@@ -1571,6 +1614,13 @@
 
     <!-- Kitten speech bubble disabled as requested -->
     <div id="kittySpeech" class="kitty-speech" style="display: none !important;"></div>
+
+    <a
+      class="creator-credit"
+      href="https://vk.ru/sultan_logo"
+      target="_blank"
+      rel="noopener noreferrer"
+    >Автор игры · Султан Абдурахманов</a>
   </div>
 
   <!-- Interactive Question Modal -->
