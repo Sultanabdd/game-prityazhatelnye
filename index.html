@@ -1937,7 +1937,7 @@
       kittyTimer: 0,
       imagesCache: new Map(),
       starsBackground: [],
-      viewMode: 'all', // 'all' (all 24 pictures floating) or 'batch' (12 cards with dynamic replenishment)
+      viewMode: 'all', // 'all' (all 24 pictures floating) or 'batch' (waves of 10 cards)
     };
 
     // Preload & resolve candidate images
@@ -2279,8 +2279,11 @@
     });
 
     /* ==========================================================================
-       5. SPAWN BUBBLES IN ANTI-GRAVITY SPACE (ALL 24 CARDS & REPLENISHMENT)
+       5. SPAWN BUBBLES IN ANTI-GRAVITY SPACE (ALL 24 CARDS OR WAVES OF 10)
        ========================================================================== */
+    const BATCH_SIZE = 10;
+    let batchWaveTimer = 0;
+
     function createSingleBubble(card, radius, fromEdge = false) {
       const catCenterX = width / 2;
       const catCenterY = height / 2;
@@ -2337,6 +2340,9 @@
     }
 
     function createBubbles() {
+      clearTimeout(batchWaveTimer);
+      batchWaveTimer = 0;
+
       // Clear existing
       state.bubbles.forEach(b => World.remove(engine.world, b.body));
       state.bubbles = [];
@@ -2349,29 +2355,28 @@
           createSingleBubble(card, radius, false);
         });
       } else {
-        // Batch mode: 10-12 cards
+        // Batch mode: show exactly 10 unfinished cards (or the remaining few).
         const radius = getBubbleRadiusForViewport();
         const uncompleted = CARDS_DATA.filter(c => !state.completedSet.has(c.id));
-        const pool = uncompleted.length >= 10 ? uncompleted : CARDS_DATA;
-        const shuffled = [...pool].sort(() => Math.random() - 0.5);
-        const count = width < 600 ? 8 : 12;
-        shuffled.slice(0, count).forEach(card => {
+        const shuffled = [...uncompleted].sort(() => Math.random() - 0.5);
+        shuffled.slice(0, BATCH_SIZE).forEach(card => {
           createSingleBubble(card, radius, false);
         });
       }
     }
 
-    function replenishBubble() {
-      if (state.viewMode === 'all') return;
-      const radius = getBubbleRadiusForViewport();
-      const activeIds = new Set(state.bubbles.map(b => b.card.id));
-      const uncompletedUnused = CARDS_DATA.filter(c => !state.completedSet.has(c.id) && !activeIds.has(c.id));
-      const candidate = uncompletedUnused.length > 0 
-        ? uncompletedUnused[Math.floor(Math.random() * uncompletedUnused.length)] 
-        : CARDS_DATA.find(c => !activeIds.has(c.id));
-      if (candidate) {
-        createSingleBubble(candidate, radius, true);
-      }
+    function scheduleNextBatchWave() {
+      if (state.viewMode !== 'batch' || state.bubbles.length > 0 || batchWaveTimer) return;
+
+      const hasUncompletedCards = CARDS_DATA.some(card => !state.completedSet.has(card.id));
+      if (!hasUncompletedCards) return;
+
+      batchWaveTimer = window.setTimeout(() => {
+        batchWaveTimer = 0;
+        if (state.viewMode !== 'batch' || state.bubbles.length > 0) return;
+        createBubbles();
+        showKittySpeech('Следующая десятка готова!');
+      }, 550);
     }
 
     createBubbles();
@@ -2586,9 +2591,7 @@
           if (b.opacity <= 0) {
             World.remove(engine.world, b.body);
             state.bubbles.splice(i, 1);
-            if (state.viewMode === 'batch') {
-              replenishBubble();
-            }
+            scheduleNextBatchWave();
             continue;
           }
         }
