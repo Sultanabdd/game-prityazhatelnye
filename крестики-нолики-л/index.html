@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#164e68">
+  <title>Крестики-нолики — звук Л</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800;900&display=swap');
+    :root { font-family: Nunito, 'Trebuchet MS', system-ui, sans-serif; color: #183b51; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100svh; background: #81d3dc url('тропический-фон.png') center/cover fixed; }
+    body::before { content: ''; position: fixed; inset: 0; background: linear-gradient(90deg, rgba(8,56,87,.35), rgba(9,84,107,.09) 55%, rgba(5,70,91,.27)); pointer-events: none; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 4px solid #ffb224; outline-offset: 3px; }
+    .app { position: relative; width: min(1000px, calc(100% - 32px)); min-height: 100svh; margin: auto; padding: 12px 0 16px; display: flex; flex-direction: column; justify-content: center; }
+    .header { display: flex; gap: 16px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .brand { color: white; text-shadow: 0 2px 12px #153e65; }
+    .eyebrow { font-size: 13px; font-weight: 900; letter-spacing: .18em; text-transform: uppercase; }
+    h1 { font-size: clamp(29px, 4vw, 40px); line-height: 1.04; margin: 2px 0 0; letter-spacing: -.04em; }
+    .top-actions { display: flex; gap: 8px; }
+    .round-btn { border: 2px solid rgba(255,255,255,.8); color: #174765; background: #fff9e9; border-radius: 16px; padding: 10px 15px; font-weight: 900; box-shadow: 0 4px 0 #d6a772; }
+    .round-btn:hover { transform: translateY(-2px); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 250px; align-items: start; gap: 16px; }
+    .glass { background: rgba(255,253,242,.91); border: 3px solid rgba(255,255,255,.88); border-radius: 30px; box-shadow: 0 15px 45px rgba(15,70,80,.22); backdrop-filter: blur(12px); }
+    .game-panel { padding: 16px; }
+    .round-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 10px; }
+    .round-pill { display: inline-flex; align-items: center; gap: 7px; background: #d9f4f0; color: #146273; border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 900; }
+    h2 { font-size: clamp(22px, 3vw, 31px); margin: 7px 0 0; line-height: 1.08; }
+    .turn { display: flex; align-items: center; gap: 9px; border-radius: 18px; padding: 8px 11px; background: white; font-weight: 900; white-space: nowrap; }
+    .turn-mark { display: inline-grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; font-size: 28px; line-height: 1; color: white; }
+    .turn-mark.x { background: #ec654f; }.turn-mark.o { background: #218bb2; }
+    .board { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; }
+    .cell { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 0; aspect-ratio: 1.55; border: 3px solid #b3e1dd; border-radius: 18px; background: linear-gradient(145deg,#fff,#fff8e9); color: #163f56; box-shadow: 0 5px 0 #a3c9c4; transition: transform .15s, background .15s, border-color .15s; overflow: hidden; }
+    .cell:not(:disabled):hover { transform: translateY(-4px); background: #fff4d4; border-color: #ffb856; }
+    .cell:disabled { cursor: default; }
+    .cell.win { border-color: #edbb41; background: #fff1ba; animation: pulse 1s ease-in-out infinite alternate; }
+    .cell.x { border-color: #f5a58f; }.cell.o { border-color: #84c8df; }
+    .picture { font-size: clamp(35px,5.2vw,68px); line-height: 1.1; filter: drop-shadow(0 3px 2px rgba(0,0,0,.13)); }
+    .word { max-width: 100%; font-size: clamp(15px,2.25vw,23px); font-weight: 900; line-height: 1.12; margin-top: 4px; overflow-wrap: anywhere; }
+    .target { color: #e95353; text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 3px; }
+    .placed { position: absolute; right: 5px; top: 3px; font-size: clamp(43px,7vw,83px); line-height: 1; font-weight: 900; opacity: .91; text-shadow: 0 3px 0 white, 0 -3px 0 white, 3px 0 0 white, -3px 0 0 white; transform: rotate(-10deg); }
+    .cell.x .placed { color: #ed614a; }.cell.o .placed { color: #188bb8; }
+    .hint { text-align: center; font-size: 14px; font-weight: 800; margin: 10px 0 1px; color: #3e6673; }
+    .side { display: grid; gap: 12px; }
+    .score { padding: 15px; }
+    .side-title { font-size: 14px; color: #4b7881; font-weight: 900; text-transform: uppercase; letter-spacing: .1em; margin: 0 0 13px; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; background: white; border-radius: 17px; padding: 10px; margin-top: 9px; font-size: 17px; font-weight: 900; }
+    .player { display: flex; align-items: center; gap: 8px; }
+    .player-symbol { display: inline-grid; place-items: center; width: 33px; height: 33px; border-radius: 10px; color: white; font-size: 23px; }
+    .player-symbol.x { background: #ec654f; }.player-symbol.o { background: #218bb2; }
+    .stars { color: #efb42d; letter-spacing: 1px; white-space: nowrap; }
+    .progress { display: flex; gap: 7px; justify-content: center; margin-top: 17px; }
+    .dot { height: 9px; flex: 1; border-radius: 99px; background: #d6e8e5; }
+    .dot.current { background: #efaa55; }.dot.done { background: #50b89f; }
+    .rules { padding: 16px; }
+    .rules p { font-size: 14px; line-height: 1.4; margin: 0 0 8px; font-weight: 700; }
+    .rules p:last-child { margin: 0; }
+    .rules strong { color: #e95f52; }
+    .small-actions { display: flex; gap: 8px; }
+    .small-actions button { flex: 1; border: 0; border-radius: 15px; background: #e9f8f6; color: #205c68; padding: 11px 7px; font-weight: 900; }
+    .small-actions button:hover { background: #d0efeb; }
+    .overlay { position: fixed; z-index: 10; inset: 0; display: grid; place-items: center; padding: 20px; background: rgba(13,55,79,.57); backdrop-filter: blur(6px); }
+    .overlay[hidden] { display: none; }
+    .dialog { position: relative; width: min(480px,100%); padding: 28px; text-align: center; border: 4px solid white; border-radius: 32px; background: #fffaf0; box-shadow: 0 18px 55px #16405580; }
+    .dialog-icon { font-size: 64px; line-height: 1; }
+    .dialog h2 { margin: 14px 0 10px; font-size: 32px; }
+    .dialog p { font-weight: 700; font-size: 17px; line-height: 1.42; }
+    .dialog-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+    .primary, .secondary { border: 0; border-radius: 17px; padding: 13px 22px; font-weight: 900; font-size: 16px; }
+    .primary { color: white; background: #e66a50; box-shadow: 0 5px 0 #a84439; }
+    .secondary { color: #205c68; background: #d8f1ed; box-shadow: 0 5px 0 #9ec9c3; }
+    .primary:hover,.secondary:hover { transform: translateY(-2px); }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
+    @keyframes pulse { to { transform: scale(1.025); } }
+    @media (max-width: 850px) { .app { min-height: auto; }.layout { grid-template-columns: 1fr; }.side { grid-template-columns: repeat(2,minmax(0,1fr)); }.small-actions { grid-column: 1/-1; } }
+    @media (max-width: 570px) { .app { width: min(100% - 20px, 480px); padding-top: 13px; }.header { align-items: flex-start; }.eyebrow { font-size: 10px; }h1 { font-size: 28px; }.top-actions { flex-direction: column; }.round-btn { padding: 7px 9px; font-size: 12px; }.game-panel { padding: 11px; border-radius: 22px; }.round-head { align-items: flex-start; }.turn { font-size: 12px; padding: 5px; }.turn-mark { width: 30px; height: 30px; font-size: 22px; }.cell { border-radius: 14px; aspect-ratio: 1/1.12; border-width: 2px; }.picture { font-size: clamp(33px,10vw,50px); }.word { font-size: clamp(13px,4vw,17px); }.placed { font-size: 42px; }.side { grid-template-columns: 1fr; }.small-actions { grid-column: auto; } }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="header">
+      <div class="brand"><div class="eyebrow">Игра для тренировки речи</div><h1>Крестики-нолики</h1></div>
+      <div class="top-actions"><button class="round-btn" id="rulesButton" type="button">Как играть</button></div>
+    </header>
+    <div class="layout">
+      <section class="glass game-panel" aria-label="Игровое поле">
+        <div class="round-head"><div><span class="round-pill" id="roundPill"></span><h2 id="roundTitle"></h2></div><div class="turn"><span class="turn-mark x" id="turnMark">X</span><span id="turnText">Ход крестиков</span></div></div>
+        <div class="board" id="board" role="grid" aria-label="Поле три на три"></div>
+        <p class="hint" id="hint">Назови слово вслух и нажми на его карточку.</p>
+      </section>
+      <aside class="side">
+        <section class="glass score"><h3 class="side-title">Звёзды игроков</h3><div class="score-row"><span class="player"><span class="player-symbol x">X</span> Крестики</span><span class="stars" id="xStars" aria-label="Ноль звёзд">☆☆☆</span></div><div class="score-row"><span class="player"><span class="player-symbol o">O</span> Нолики</span><span class="stars" id="oStars" aria-label="Ноль звёзд">☆☆☆</span></div><div class="progress" id="progress" aria-label="Прогресс раундов"></div></section>
+        <section class="glass rules"><h3 class="side-title">Задание</h3><p>Произнеси слово и выделенный <strong>звук «Л»</strong>. Затем поставь свой знак на карточку.</p><p>Собери три знака в ряд. Победитель раунда получает ⭐.</p><p>Хочешь сложнее? Составь предложение с выбранным словом.</p></section>
+        <div class="small-actions"><button id="restartRound" type="button">↻ Раунд заново</button><button id="restartGame" type="button">↺ Новая игра</button></div>
+      </aside>
+    </div>
+  </main>
+  <div class="overlay" id="overlay" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div class="dialog-icon" id="dialogIcon"></div><h2 id="dialogTitle"></h2><p id="dialogText"></p><div class="dialog-actions" id="dialogActions"></div></div>
+  </div>
+  <div class="sr-only" id="announcement" role="status" aria-live="polite"></div>
+  <script>
+    const rounds = [
+      { title: 'Звук «Л» в начале слова', short: 'Начало слова', words: [
+        ['лампа','💡'],['лодка','🚤'],['луна','🌙'],['лама','🦙'],['лопата','🪏'],['ложка','🥄'],['лошадь','🐴'],['лыжи','🎿'],['лук','🧅']
+      ]},
+      { title: 'Звук «Л» в середине слова', short: 'Середина слова', words: [
+        ['палка','🪵'],['полка','📚'],['молоко','🥛'],['булка','🥖'],['яблоко','🍎'],['салат','🥗'],['солома','🌾'],['колобок','🟡'],['пилот','👩‍✈️']
+      ]},
+      { title: 'Звук «Л» в конце слова', short: 'Конец слова', words: [
+        ['пол','🪵'],['стол','🍽️'],['стул','🪑'],['пенал','🖍️'],['футбол','⚽'],['вокзал','🚉'],['самосвал','🚚'],['колокол','🔔'],['бокал','🥛']
+      ]}
+    ];
+    const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+    const $ = id => document.getElementById(id);
+    let roundIndex = 0, board = Array(9).fill(null), turn = 'X', scores = {X:0,O:0}, finished = false;
+    function highlighted(word) {
+      const index = roundIndex === 2 ? word.lastIndexOf('л') : word.indexOf('л');
+      const fragment = document.createDocumentFragment();
+      fragment.append(document.createTextNode(word.slice(0,index)));
+      const span = document.createElement('span'); span.className = 'target'; span.textContent = word[index]; fragment.append(span);
+      fragment.append(document.createTextNode(word.slice(index+1)));
+      return fragment;
+    }
+    function announce(message) { $('announcement').textContent = message; }
+    function render() {
+      $('roundPill').textContent = `Раунд ${roundIndex+1} из 3 · ${rounds[roundIndex].short}`;
+      $('roundTitle').textContent = rounds[roundIndex].title;
+      $('turnMark').textContent = turn;
+      $('turnMark').className = `turn-mark ${turn.toLowerCase()}`;
+      $('turnText').textContent = `Ход ${turn === 'X' ? 'крестиков' : 'ноликов'}`;
+      for (const symbol of ['X','O']) {
+        const el = $(symbol.toLowerCase()+'Stars');
+        el.textContent = '★'.repeat(scores[symbol]) + '☆'.repeat(3-scores[symbol]);
+        el.setAttribute('aria-label', `${scores[symbol]} из 3 звёзд`);
+      }
+      $('progress').replaceChildren(...rounds.map((_,i) => { const dot = document.createElement('span'); dot.className = `dot ${i < roundIndex ? 'done' : i === roundIndex ? 'current' : ''}`; return dot; }));
+      const cells = rounds[roundIndex].words.map(([word,picture],i) => {
+        const cell = document.createElement('button'); cell.type = 'button'; cell.className = `cell ${board[i] ? board[i].toLowerCase() : ''}`; cell.setAttribute('role','gridcell'); cell.setAttribute('aria-label', `${word}, ${board[i] ? 'занято игроком '+board[i] : 'свободно'}`); cell.disabled = !!board[i] || finished;
+        const image = document.createElement('span'); image.className = 'picture'; image.setAttribute('aria-hidden','true'); image.textContent = picture;
+        const label = document.createElement('span'); label.className = 'word'; label.append(highlighted(word));
+        cell.append(image,label);
+        if (board[i]) { const mark = document.createElement('span'); mark.className = 'placed'; mark.setAttribute('aria-hidden','true'); mark.textContent = board[i]; cell.append(mark); }
+        cell.addEventListener('click',() => play(i)); return cell;
+      });
+      $('board').replaceChildren(...cells);
+    }
+    function showDialog(icon,title,message,actions) {
+      $('dialogIcon').textContent = icon; $('dialogTitle').textContent = title; $('dialogText').textContent = message;
+      $('dialogActions').replaceChildren(...actions.map(({label,primary,click}) => { const button = document.createElement('button'); button.type = 'button'; button.className = primary ? 'primary' : 'secondary'; button.textContent = label; button.addEventListener('click',click); return button; }));
+      $('overlay').hidden = false; $('dialogActions').querySelector('button')?.focus();
+    }
+    function closeDialog() { $('overlay').hidden = true; $('board').querySelector('button:not(:disabled)')?.focus(); }
+    function play(i) {
+      if (finished || board[i]) return;
+      const word = rounds[roundIndex].words[i][0]; board[i] = turn;
+      const winningLine = lines.find(line => line.every(j => board[j] === turn));
+      if (winningLine) {
+        finished = true; scores[turn]++; render(); winningLine.forEach(j => $('board').children[j].classList.add('win'));
+        announce(`Победили ${turn === 'X' ? 'крестики' : 'нолики'}!`);
+        setTimeout(() => roundEnd(turn),650); return;
+      }
+      if (board.every(Boolean)) { finished = true; render(); announce('Ничья!'); setTimeout(() => roundEnd(null),550); return; }
+      turn = turn === 'X' ? 'O' : 'X'; render(); announce(`${word}. Ход ${turn === 'X' ? 'крестиков' : 'ноликов'}.`);
+    }
+    function roundEnd(winner) {
+      const last = roundIndex === rounds.length-1;
+      if (last) {
+        const result = scores.X === scores.O ? 'Ничья по звёздам!' : `Победили ${scores.X > scores.O ? 'крестики' : 'нолики'}!`;
+        showDialog('🏆','Игра окончена',`${result} Счёт: крестики ${scores.X} ★, нолики ${scores.O} ★.`,[{label:'Играть ещё',primary:true,click:newGame}]);
+      } else {
+        showDialog(winner ? '⭐' : '🤝',winner ? `Раунд за ${winner === 'X' ? 'крестиками' : 'ноликами'}!` : 'Ничья!',winner ? 'Звезда заработана! Переходим к следующим словам.' : 'Звезда никому не достаётся. Переходим к следующим словам.',[
+          {label:'Следующий раунд',primary:true,click:nextRound},
+          {label:'Переиграть',primary:false,click:restartRound}
+        ]);
+      }
+    }
+    function nextRound() { roundIndex++; board = Array(9).fill(null); turn = roundIndex % 2 ? 'O' : 'X'; finished = false; closeDialog(); render(); announce(rounds[roundIndex].title); }
+    function restartRound() { if (finished && scores[turn] > 0 && lines.some(line => line.every(j => board[j] === turn))) scores[turn]--; board = Array(9).fill(null); turn = roundIndex % 2 ? 'O' : 'X'; finished = false; closeDialog(); render(); announce('Раунд начат заново'); }
+    function newGame() { roundIndex = 0; board = Array(9).fill(null); turn = 'X'; scores = {X:0,O:0}; finished = false; closeDialog(); render(); announce('Новая игра'); }
+    $('rulesButton').addEventListener('click',() => showDialog('🎲','Как играть','В каждом раунде произнеси слово со звуком «Л» и нажми на его карточку. Игроки ходят по очереди. Собери три знака в ряд и получи звезду. После трёх раундов побеждает игрок с большим числом звёзд.',[{label:'Начать игру',primary:true,click:closeDialog}]));
+    $('restartRound').addEventListener('click',restartRound); $('restartGame').addEventListener('click',newGame);
+    render();
+    showDialog('🌺','Готовы играть?','Три раунда: звук «Л» в начале, середине и конце слова. Называй слова вслух и собирай три знака в ряд!',[{label:'Играть',primary:true,click:closeDialog}]);
+  </script>
+</body>
+</html>
